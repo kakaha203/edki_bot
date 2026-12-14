@@ -365,10 +365,10 @@ function App() {
           <div className="mt-1 text-lg font-extrabold">Тести для майбутніх лікарів</div>
         </button>
         <div className="flex items-center gap-2">
-          <button onClick={toggleTheme} aria-label={`Увімкнути ${theme === 'dark' ? 'світлу' : 'темну'} тему`} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold shadow-sm">
+          <button onClick={toggleTheme} aria-label={`Увімкнути ${theme === 'dark' ? 'світлу' : 'темну'} тему`} className="w-24 rounded-xl border border-slate-200 bg-white px-2 py-2 text-center text-sm font-semibold shadow-sm">
             {theme === 'dark' ? '☀️ Світла' : '🌙 Темна'}
           </button>
-          <button onClick={() => setScreen('history')} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold shadow-sm">
+          <button onClick={() => setScreen('history')} className="w-24 rounded-xl border border-slate-200 bg-white px-2 py-2 text-center text-sm font-semibold shadow-sm">
             Історія
           </button>
         </div>
