@@ -66,7 +66,7 @@ function enqueueWrite(key: keyof StorageSchema, operation: () => Promise<void>):
 }
 
 function decode<T>(value: string | null): T | null {
-  if (value === null) return null
+  if (value === null || value.trim() === '') return null
   try {
     return JSON.parse(value) as T
   } catch (error) {
