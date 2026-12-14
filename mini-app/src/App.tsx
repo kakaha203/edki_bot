@@ -266,7 +266,7 @@ function App() {
         ? profile.streakDays
         : profile.lastActiveDate === yesterday ? profile.streakDays + 1 : 1,
       lastActiveDate: today,
-      totalTests: profile.totalTests + (completed ? 1 : 0),
+      totalTests: profile.totalTests + (completed && !reviewMode ? 1 : 0),
       totalCorrect: profile.totalCorrect + correct,
       totalAnswered: profile.totalAnswered + answered,
     }
