@@ -4,22 +4,82 @@
 
 :root {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #17243a;
-  background: #f5f7fb;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
-  --page-bg: var(--tg-theme-bg-color, #f5f7fb);
-  --page-text: var(--tg-theme-text-color, #17243a);
+  --page-bg: #f5f7fb;
+  --page-text: #17243a;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border-color: #e2e8f0;
+  --muted-color: #66758b;
+  --brand-color: #315efb;
+  color: var(--page-text);
+  background: var(--page-bg);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #0c111b;
+  --page-text: #edf2fb;
+  --surface: #171f2d;
+  --surface-muted: #222c3c;
+  --border-color: #354256;
+  --muted-color: #a7b3c6;
+  --brand-color: #91a8ff;
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--page-bg); color: var(--page-text); }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--page-bg); color: var(--page-text); transition: background-color 180ms ease, color 180ms ease; }
 button { font: inherit; }
 button:focus-visible { outline: 3px solid #8da7ff; outline-offset: 2px; }
 .safe-bottom { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+
+html[data-theme="dark"] [class~="bg-white"] { background-color: var(--surface) !important; }
+html[data-theme="dark"] [class~="bg-slate-50"],
+html[data-theme="dark"] [class~="bg-slate-100"],
+html[data-theme="dark"] [class~="bg-slate-200"] { background-color: var(--surface-muted) !important; }
+html[data-theme="dark"] [class~="border-slate-100"],
+html[data-theme="dark"] [class~="border-slate-200"],
+html[data-theme="dark"] [class~="border-slate-300"] { border-color: var(--border-color) !important; }
+html[data-theme="dark"] [class~="text-ink"] { color: var(--page-text) !important; }
+html[data-theme="dark"] [class~="text-muted"] { color: var(--muted-color) !important; }
+html[data-theme="dark"] [class~="text-brand"] { color: var(--brand-color) !important; }
+html[data-theme="dark"] [class~="border-brand"] { border-color: var(--brand-color) !important; }
+html[data-theme="dark"] [class~="bg-brand"] { background-color: #315efb !important; }
+html[data-theme="dark"] [class~="hover:border-slate-400"]:hover { border-color: #71819a !important; }
+
+html[data-theme="dark"] [class~="bg-blue-50"] { background-color: #182743 !important; }
+html[data-theme="dark"] [class~="border-blue-200"] { border-color: #344d7c !important; }
+html[data-theme="dark"] [class~="text-blue-950"],
+html[data-theme="dark"] [class~="text-blue-900"],
+html[data-theme="dark"] [class~="text-blue-800"] { color: #d7e3ff !important; }
+html[data-theme="dark"] [class~="text-blue-700"],
+html[data-theme="dark"] [class~="text-blue-600"] { color: #a9c1ff !important; }
+
+html[data-theme="dark"] [class~="bg-emerald-50"] { background-color: #142c26 !important; }
+html[data-theme="dark"] [class~="border-emerald-200"] { border-color: #28624d !important; }
+html[data-theme="dark"] [class~="border-emerald-500"] { border-color: #38a879 !important; }
+html[data-theme="dark"] [class~="text-emerald-950"],
+html[data-theme="dark"] [class~="text-emerald-900"],
+html[data-theme="dark"] [class~="text-emerald-800"] { color: #a7f3d0 !important; }
+
+html[data-theme="dark"] [class~="bg-red-50"],
+html[data-theme="dark"] [class~="bg-red-100"] { background-color: #351c25 !important; }
+html[data-theme="dark"] [class~="border-red-200"] { border-color: #713846 !important; }
+html[data-theme="dark"] [class~="border-red-400"] { border-color: #c65a6a !important; }
+html[data-theme="dark"] [class~="text-red-950"],
+html[data-theme="dark"] [class~="text-red-900"],
+html[data-theme="dark"] [class~="text-red-800"],
+html[data-theme="dark"] [class~="text-red-700"] { color: #ffc2ca !important; }
+
+html[data-theme="dark"] [class~="bg-amber-50"] { background-color: #332919 !important; }
+html[data-theme="dark"] [class~="border-amber-200"] { border-color: #6a5429 !important; }
+html[data-theme="dark"] [class~="text-amber-900"],
+html[data-theme="dark"] [class~="text-amber-800"],
+html[data-theme="dark"] [class~="text-amber-700"] { color: #f8d98b !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }

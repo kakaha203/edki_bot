@@ -9,6 +9,7 @@ declare global {
 
   interface TelegramWebApp {
     version?: string
+    colorScheme?: 'light' | 'dark'
     initDataUnsafe?: {
       user?: {
         first_name?: string

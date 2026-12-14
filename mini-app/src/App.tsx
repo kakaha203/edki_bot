@@ -30,6 +30,7 @@ interface AttemptResult {
 }
 
 type Screen = 'home' | 'quiz' | 'result' | 'history'
+type Theme = 'light' | 'dark'
 
 const tests = testsData as Test[]
 const REVIEW_TEST_ID = '__wrong__'
@@ -45,6 +46,16 @@ const emptyProfile = (userName: string): Profile => ({
 function displayName(): string {
   const user = window.Telegram?.WebApp?.initDataUnsafe?.user
   return [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username || 'Студенте'
+}
+
+function getInitialTheme(): Theme {
+  try {
+    const savedTheme = window.localStorage.getItem('edki_theme')
+    if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme
+  } catch (error) {
+    console.warn('Не вдалося прочитати збережену тему.', error)
+  }
+  return window.Telegram?.WebApp?.colorScheme === 'dark' ? 'dark' : 'light'
 }
 
 function formatTime(seconds: number): string {
@@ -76,6 +87,7 @@ function haptic(style: 'light' | 'medium' | 'heavy' = 'light'): void {
 
 function App() {
   const [screen, setScreen] = useState<Screen>('home')
+  const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [profile, setProfile] = useState<Profile>(() => emptyProfile(displayName()))
   const [history, setHistory] = useState<TestAttempt[]>([])
   const [wrongIds, setWrongIds] = useState<string[]>([])
@@ -91,10 +103,23 @@ function App() {
     const tg = window.Telegram?.WebApp
     tg?.ready()
     tg?.expand()
-    const params = tg?.themeParams
-    if (params?.bg_color) document.documentElement.style.setProperty('--tg-theme-bg-color', params.bg_color)
-    if (params?.text_color) document.documentElement.style.setProperty('--tg-theme-text-color', params.text_color)
   }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.documentElement.style.colorScheme = theme
+  }, [theme])
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    setTheme(nextTheme)
+    try {
+      window.localStorage.setItem('edki_theme', nextTheme)
+      setError('')
+    } catch (themeError) {
+      setError(`Не вдалося зберегти налаштування теми: ${String(themeError)}`)
+    }
+  }
 
   const refresh = useCallback(async () => {
     setLoading(true)
@@ -339,9 +364,14 @@ function App() {
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-brand">ЄДКІ · ПІДГОТОВКА</div>
           <div className="mt-1 text-lg font-extrabold">Тести для майбутніх лікарів</div>
         </button>
-        <button onClick={() => setScreen('history')} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold shadow-sm">
-          Історія
-        </button>
+        <div className="flex items-center gap-2">
+          <button onClick={toggleTheme} aria-label={`Увімкнути ${theme === 'dark' ? 'світлу' : 'темну'} тему`} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold shadow-sm">
+            {theme === 'dark' ? '☀️ Світла' : '🌙 Темна'}
+          </button>
+          <button onClick={() => setScreen('history')} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold shadow-sm">
+            Історія
+          </button>
+        </div>
       </header>
 
       {error && <div role="alert" className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>}
