@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import testsData from './data/tests.json'
+import AdminPanel from './components/AdminPanel'
+import { AccessStatus, api } from './services/api'
 import { ActiveSession, Profile, TestAttempt, storage } from './services/storage'
 
 interface Question {
@@ -29,10 +30,9 @@ interface AttemptResult {
   completed: boolean
 }
 
-type Screen = 'home' | 'quiz' | 'result' | 'history'
+type Screen = 'home' | 'quiz' | 'result' | 'history' | 'admin'
 type Theme = 'light' | 'dark'
 
-const tests = testsData as Test[]
 const REVIEW_TEST_ID = '__wrong__'
 const emptyProfile = (userName: string): Profile => ({
   userName,
@@ -46,6 +46,11 @@ const emptyProfile = (userName: string): Profile => ({
 function displayName(): string {
   const user = window.Telegram?.WebApp?.initDataUnsafe?.user
   return [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username || 'Студенте'
+}
+
+function isOwnerTelegramUser(): boolean {
+  const userId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id
+  return String(userId ?? '') === '665930566'
 }
 
 function getInitialTheme(): Theme {
@@ -88,6 +93,8 @@ function haptic(style: 'light' | 'medium' | 'heavy' = 'light'): void {
 function App() {
   const [screen, setScreen] = useState<Screen>('home')
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
+  const [tests, setTests] = useState<Test[]>([])
+  const [access, setAccess] = useState<AccessStatus | null>(null)
   const [profile, setProfile] = useState<Profile>(() => emptyProfile(displayName()))
   const [history, setHistory] = useState<TestAttempt[]>([])
   const [wrongIds, setWrongIds] = useState<string[]>([])
@@ -125,6 +132,15 @@ function App() {
     setLoading(true)
     setError('')
     try {
+      const currentAccess = await api.getAccess()
+      const owner = isOwnerTelegramUser()
+      const effectiveAccess: AccessStatus = {
+        ...currentAccess,
+        isAdmin: owner || currentAccess.isAdmin,
+        hasAccess: owner || currentAccess.hasAccess,
+      }
+      setAccess(effectiveAccess)
+      setTests(effectiveAccess.hasAccess ? await api.getQuestions<Test[]>() : [])
       const [savedProfile, savedHistory, savedWrongIds, savedSession] = await Promise.all([
         storage.getItem('profile'),
         storage.getItem('history_index'),
@@ -138,7 +154,9 @@ function App() {
       setWrongIds(savedWrongIds ?? [])
       setActiveSession(savedSession)
     } catch (loadError) {
-      setError(`Не вдалося завантажити збереження: ${String(loadError)}`)
+      setAccess(null)
+      setTests([])
+      setError(`Не вдалося завантажити застосунок: ${String(loadError)}`)
     } finally {
       setLoading(false)
     }
@@ -357,6 +375,27 @@ function App() {
     return <main className="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-5 text-muted">Завантаження збережень…</main>
   }
 
+  if (!access) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-5 text-center">
+        <h1 className="text-2xl font-extrabold">Не вдалося підтвердити доступ</h1>
+        <p role="alert" className="mt-3 text-muted">{error || 'Перевір підключення та відкрий застосунок через Telegram.'}</p>
+        <button onClick={() => void refresh()} className="mt-5 rounded-xl bg-brand px-5 py-3 font-bold text-white">Спробувати ще раз</button>
+      </main>
+    )
+  }
+
+  if (!access.hasAccess) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-5 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 text-3xl">🔒</div>
+        <h1 className="text-2xl font-extrabold">Доступ ще не надано</h1>
+        <p className="mt-3 text-muted">Звернися до адміністратора, щоб отримати доступ до тестів.</p>
+        <button onClick={() => void refresh()} className="mt-5 rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold">Перевірити доступ</button>
+      </main>
+    )
+  }
+
   return (
     <main className="safe-bottom mx-auto min-h-screen max-w-3xl px-4 pb-10 pt-5 sm:px-6">
       <header className="mb-6 flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
@@ -371,6 +410,11 @@ function App() {
           <button onClick={() => setScreen('history')} className="flex-1 rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-center text-sm font-semibold shadow-sm sm:w-24 sm:flex-none sm:py-2">
             Історія
           </button>
+          {access.isAdmin && (
+            <button onClick={() => setScreen('admin')} className="flex-1 rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-center text-sm font-semibold shadow-sm sm:w-24 sm:flex-none sm:py-2">
+              Адмінка
+            </button>
+          )}
         </div>
       </header>
 
@@ -533,6 +577,10 @@ function App() {
             ))}</div>}
           <button onClick={() => setScreen('home')} className="mt-5 w-full rounded-xl bg-brand px-4 py-3 font-bold text-white">До каталогу тестів</button>
         </section>
+      )}
+
+      {screen === 'admin' && access.isAdmin && (
+        <AdminPanel onBack={() => setScreen('home')} />
       )}
     </main>
   )
