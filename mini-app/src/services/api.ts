@@ -18,7 +18,10 @@ export interface AdminUser {
   hasAccess: boolean
 }
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '')
+const apiBaseUrl = (
+  import.meta.env.VITE_API_BASE_URL
+  || 'https://edki-access-api.salabayivan0.workers.dev'
+)?.replace(/\/+$/, '')
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!apiBaseUrl) {
