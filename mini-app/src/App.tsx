@@ -359,16 +359,16 @@ function App() {
 
   return (
     <main className="safe-bottom mx-auto min-h-screen max-w-3xl px-4 pb-10 pt-5 sm:px-6">
-      <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="mb-6 flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <button className="whitespace-nowrap text-left" onClick={() => { setScreen('home'); setError('') }} aria-label="На головну">
           <div className="text-xs font-bold uppercase tracking-[0.18em] text-brand">ЄДКІ · ПІДГОТОВКА</div>
           <div className="mt-1 text-base font-extrabold sm:text-lg">Тести для майбутніх лікарів</div>
         </button>
-        <div className="flex items-center gap-2 self-end sm:self-auto">
-          <button onClick={toggleTheme} aria-label={`Увімкнути ${theme === 'dark' ? 'світлу' : 'темну'} тему`} className="w-24 rounded-xl border border-slate-200 bg-white px-2 py-2 text-center text-sm font-semibold shadow-sm">
+        <div className="flex w-full items-center gap-2 sm:w-auto sm:self-auto">
+          <button onClick={toggleTheme} aria-label={`Увімкнути ${theme === 'dark' ? 'світлу' : 'темну'} тему`} className="flex-1 rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-center text-sm font-semibold shadow-sm sm:w-24 sm:flex-none sm:py-2">
             {theme === 'dark' ? '☀️ Світла' : '🌙 Темна'}
           </button>
-          <button onClick={() => setScreen('history')} className="w-24 rounded-xl border border-slate-200 bg-white px-2 py-2 text-center text-sm font-semibold shadow-sm">
+          <button onClick={() => setScreen('history')} className="flex-1 rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-center text-sm font-semibold shadow-sm sm:w-24 sm:flex-none sm:py-2">
             Історія
           </button>
         </div>
