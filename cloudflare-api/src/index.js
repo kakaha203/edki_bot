@@ -38,6 +38,42 @@ async function authenticate(request, env) {
   return verifyTelegramInitData(initData, env.BOT_TOKEN)
 }
 
+function escapeTelegramHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+}
+
+export async function notifyOwnerAboutAccessRequest(env, user) {
+  if (!env.BOT_TOKEN) return
+  const adminId = String(env.ADMIN_TELEGRAM_ID || '665930566').trim()
+  if (!adminId) return
+
+  const name = [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Користувач'
+  const username = user.username ? `@${escapeTelegramHtml(user.username)}\n` : ''
+  const text =
+    '<b>Новий запит на доступ до ЕДКІ</b>\n\n' +
+    `${escapeTelegramHtml(name)}\n` +
+    username +
+    `<code>${escapeTelegramHtml(user.id)}</code>\n\n` +
+    'Відкрий адмінку Mini App, щоб схвалити або відхилити запит.'
+
+  try {
+    await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: adminId,
+        text,
+        parse_mode: 'HTML',
+      }),
+    })
+  } catch (error) {
+    console.error('Failed to send Telegram access-request notification', error)
+  }
+}
+
 function requireAdmin(user, env) {
   const adminId = String(env.ADMIN_TELEGRAM_ID || '665930566').trim()
   if (!adminId) {
@@ -160,6 +196,10 @@ async function handleApi(request, env) {
         hasAccess: true,
       })
     }
+    const existing = await env.DB.prepare(
+      'SELECT status FROM access_requests WHERE telegram_id = ?',
+    ).bind(user.id).first()
+    const shouldNotify = existing?.status !== 'pending'
     await env.DB.prepare(
       `INSERT INTO access_requests (telegram_id, status, requested_at, resolved_at, resolved_by)
        VALUES (?, 'pending', CURRENT_TIMESTAMP, NULL, NULL)
@@ -170,6 +210,7 @@ async function handleApi(request, env) {
          resolved_at = NULL,
          resolved_by = NULL`,
     ).bind(user.id).run()
+    if (shouldNotify) await notifyOwnerAboutAccessRequest(env, user)
     return jsonResponse(request, env, {
       status: 'pending',
       hasAccess: false,

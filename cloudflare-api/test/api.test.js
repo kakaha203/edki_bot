@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import worker from '../src/index.js'
+import worker, { notifyOwnerAboutAccessRequest } from '../src/index.js'
 
 const botToken = 'test-bot-token'
 
@@ -82,4 +82,38 @@ test('returns normalized D1 questions as the Mini App test shape', async () => {
       explanation: 'No is correct.',
     }],
   }])
+})
+
+test('sends an HTML Telegram notification to the configured owner', async () => {
+  const originalFetch = globalThis.fetch
+  let sentUrl = ''
+  let sentPayload = null
+  globalThis.fetch = async (url, init) => {
+    sentUrl = String(url)
+    sentPayload = JSON.parse(init.body)
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+  try {
+    await notifyOwnerAboutAccessRequest({
+      BOT_TOKEN: 'test-bot-token',
+      ADMIN_TELEGRAM_ID: '665930566',
+    }, {
+      id: '123456',
+      firstName: 'Ivan',
+      lastName: 'Test',
+      username: 'ivan_test',
+    })
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+
+  assert.equal(sentUrl, 'https://api.telegram.org/bottest-bot-token/sendMessage')
+  assert.equal(sentPayload.chat_id, '665930566')
+  assert.equal(sentPayload.parse_mode, 'HTML')
+  assert.match(sentPayload.text, /Новий запит на доступ/)
+  assert.match(sentPayload.text, /ivan_test/)
+  assert.match(sentPayload.text, /123456/)
 })
