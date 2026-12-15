@@ -104,6 +104,7 @@ function App() {
   const [result, setResult] = useState<AttemptResult | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [requestStatus, setRequestStatus] = useState<'idle' | 'pending' | 'error'>('idle')
   const finishing = useRef(false)
 
   useEffect(() => {
@@ -390,8 +391,31 @@ function App() {
       <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-5 text-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 text-3xl">🔒</div>
         <h1 className="text-2xl font-extrabold">Доступ ще не надано</h1>
-        <p className="mt-3 text-muted">Звернися до адміністратора, щоб отримати доступ до тестів.</p>
-        <button onClick={() => void refresh()} className="mt-5 rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold">Перевірити доступ</button>
+        <p className="mt-3 text-muted">
+          {requestStatus === 'pending'
+            ? 'Заявку надано адміністратору. Очікуй схвалення.'
+            : 'Надішли заявку — адміністратор має схвалити доступ вручну.'}
+        </p>
+        {requestStatus === 'pending'
+          ? <button onClick={() => void refresh()} className="mt-5 rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold">Перевірити доступ</button>
+          : <button
+              onClick={async () => {
+                setRequestStatus('idle')
+                setError('')
+                try {
+                  const result = await api.requestAccess()
+                  setRequestStatus(result.status === 'pending' ? 'pending' : 'idle')
+                  if (result.hasAccess) await refresh()
+                } catch (requestError) {
+                  setRequestStatus('error')
+                  setError(String(requestError))
+                }
+              }}
+              className="mt-5 rounded-xl bg-brand px-5 py-3 font-bold text-white"
+            >
+              Запросити доступ
+            </button>}
+        {requestStatus === 'error' && error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
       </main>
     )
   }

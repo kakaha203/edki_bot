@@ -7,6 +7,16 @@ export interface AccessStatus {
 export interface AdminSummary {
   users: number
   grantedUsers: number
+  pendingRequests: number
+}
+
+export interface AccessRequest {
+  userId: string
+  status: 'pending'
+  requestedAt: string
+  firstName: string
+  lastName: string
+  username: string
 }
 
 export interface AdminUser {
@@ -51,11 +61,25 @@ export const api = {
   getAccess: () => request<AccessStatus>('/api/access'),
   getQuestions: <T>() => request<T>('/api/questions'),
   getAdminSummary: () => request<AdminSummary>('/api/admin/summary'),
+  requestAccess: () =>
+    request<{ status: string; hasAccess: boolean }>('/api/access/request', { method: 'POST' }),
+  getAccessRequests: () =>
+    request<AccessRequest[]>('/api/admin/access-requests'),
+  decideAccessRequest: (userId: string, approved: boolean) =>
+    request<{ userId: string; status: string; hasAccess: boolean }>(
+      `/api/admin/access-requests/${encodeURIComponent(userId)}`,
+      { method: 'PUT', body: JSON.stringify({ approved }) },
+    ),
   getAdminUsers: (query = '') =>
     request<AdminUser[]>(`/api/admin/users?q=${encodeURIComponent(query)}`),
   setUserAccess: (userId: string, granted: boolean) =>
     request<{ userId: string; hasAccess: boolean }>(
       `/api/admin/users/${encodeURIComponent(userId)}/access`,
       { method: 'PUT', body: JSON.stringify({ granted }) },
+    ),
+  setUsernameAccess: (username: string, granted: boolean) =>
+    request<{ username: string; userId: string | null; hasAccess: boolean; resolved: boolean }>(
+      '/api/admin/access-by-username',
+      { method: 'PUT', body: JSON.stringify({ username, granted }) },
     ),
 }
